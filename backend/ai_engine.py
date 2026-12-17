@@ -13,18 +13,36 @@ try:
 
     _weights = models.MobileNet_V3_Small_Weights.DEFAULT
     _model = models.mobilenet_v3_small(weights=_weights)
-    _model.classifier = torch.nn.Identity()  # Output 576-dim feature vector
+    _model.classifier = torch.nn.Sequential(torch.nn.Identity())  # Output 576-dim feature vector
     _model.eval()
     _preprocess = _weights.transforms()
     USE_DEEP_VISION = True
 except Exception:
     USE_DEEP_VISION = False
 
+torch = None
+_model = None
+_preprocess = None
+
+# Attempt to load MobileNetV3-Small for deep visual embeddings; fallback to RGB color histogram
+try:
+    import torch
+    import torchvision.models as models
+    import torchvision.transforms as transforms
+
+    _weights = models.MobileNet_V3_Small_Weights.DEFAULT
+    _model = models.mobilenet_v3_small(weights=_weights)
+    _model.classifier = torch.nn.Sequential(torch.nn.Identity())  # Output 576-dim feature vector
+    _model.eval()
+    _preprocess = _weights.transforms()
+    USE_DEEP_VISION = True
+except Exception:
+    USE_DEEP_VISION = False
 
 def extract_image_embedding(image_bytes: bytes) -> list[float]:
     """Extracts a normalized visual feature vector from raw image bytes."""
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-    if USE_DEEP_VISION:
+    if USE_DEEP_VISION and torch is not None and _model is not None and _preprocess is not None:
         tensor = _preprocess(img).unsqueeze(0)
         with torch.no_grad():
             vec = _model(tensor).squeeze().numpy()
@@ -82,8 +100,8 @@ def rank_candidate_matches(
     if full_query:
         vectorizer = TfidfVectorizer(stop_words="english")
         try:
-            tfidf_matrix = vectorizer.fit_transform(corpus + [full_query])
-            text_scores = cosine_similarity(tfidf_matrix[-1], tfidf_matrix[:-1]).flatten()
+            tfidf_matrix = vectorizer.fit_transform(corpus + [full_query]).toarray()  # type: ignore
+            text_scores = cosine_similarity(tfidf_matrix[-1:], tfidf_matrix[:-1]).flatten()
         except ValueError:
             text_scores = np.zeros(len(candidate_items))
 

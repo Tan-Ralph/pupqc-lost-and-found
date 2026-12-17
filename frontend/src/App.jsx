@@ -11,7 +11,6 @@ import {
   QrCode,
   FileText,
   Lock,
-  Upload,
   Clock,
   Eye,
 } from "lucide-react";
@@ -42,7 +41,6 @@ export default function App() {
   const [aiStatus, setAiStatus] = useState("");
 
   const [currentUser, setCurrentUser] = useState(null);
-  const [showAuthModal, setShowAuthModal] = useState(false);
 
   // Shared Data
   const [items, setItems] = useState([]);
@@ -212,6 +210,46 @@ export default function App() {
     }
   };
 
+  // Show full-page Login / Register screen BEFORE entering the portal
+  if (!currentUser) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#800000] via-[#5c0000] to-slate-900 flex flex-col items-center justify-center p-4">
+        <div className="text-center text-white mb-6 space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">
+            PUPQC Smart Lost & Found Portal
+          </h1>
+          <p className="text-sm text-amber-200">
+            AI Visual Verification • Canonical Data Model • Zero-Trust Privacy Guardrails
+          </p>
+        </div>
+
+        <AuthModal
+          onLoginSuccess={(user) => {
+            setCurrentUser(user);
+            setClaimantName(user.full_name);
+            setInstitutionalId(user.institutional_id);
+          }}
+        />
+        <button
+          onClick={() => {
+            const demoUser = {
+              user_id: "user-student-001",
+              institutional_id: "2023-00412-QC-0",
+              full_name: "Juan Dela Cruz",
+              role: "PUBLIC",
+            };
+            setCurrentUser(demoUser);
+            setClaimantName(demoUser.full_name);
+            setInstitutionalId(demoUser.institutional_id);
+          }}
+          className="mt-4 text-xs text-amber-200 hover:text-white underline transition"
+        >
+          Enter Demo Mode (Skip Login)
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Navbar */}
@@ -226,47 +264,44 @@ export default function App() {
             </p>
           </div>
 
-          {/* Role Switcher for Demo */}
-          <div className="flex items-center gap-2 bg-black/25 p-1 rounded-lg">
-            <button
-              onClick={() => handleRoleSwitch("PUBLIC")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
-                role === "PUBLIC"
-                  ? "bg-amber-400 text-slate-900 shadow"
-                  : "text-white hover:bg-white/10"
-              }`}
-            >
-              Student / Claimant View
-            </button>
-            <button
-              onClick={() => handleRoleSwitch("STAFF")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
-                role === "STAFF"
-                  ? "bg-amber-400 text-slate-900 shadow"
-                  : "text-white hover:bg-white/10"
-              }`}
-            >
-              Security Staff / Admin
-            </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Role Switcher for Demo */}
+            <div className="flex items-center gap-2 bg-black/25 p-1 rounded-lg">
+              <button
+                onClick={() => handleRoleSwitch("PUBLIC")}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+                  role === "PUBLIC"
+                    ? "bg-amber-400 text-slate-900 shadow"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
+                Student / Claimant View
+              </button>
+              <button
+                onClick={() => handleRoleSwitch("STAFF")}
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+                  role === "STAFF"
+                    ? "bg-amber-400 text-slate-900 shadow"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
+                Security Staff / Admin
+              </button>
+            </div>
+
+            {/* Logged-in User & Logout */}
+            <div className="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-lg">
+              <span>
+                {currentUser.full_name} ({currentUser.institutional_id})
+              </span>
+              <button
+                onClick={() => setCurrentUser(null)}
+                className="text-amber-300 hover:underline font-semibold"
+              >
+                Logout
+              </button>
+            </div>
           </div>
-          {currentUser ? (
-          <div className="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-lg">
-            <span>{currentUser.full_name} ({currentUser.institutional_id})</span>
-            <button
-              onClick={() => setCurrentUser(null)}
-              className="text-amber-300 hover:underline font-semibold"
-            >
-              Logout
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setShowAuthModal(true)}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#800000] hover:bg-amber-50"
-          >
-            Student Login / Register
-          </button>
-        )}
         </div>
 
         {/* Sub-Navigation */}

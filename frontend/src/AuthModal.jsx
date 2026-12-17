@@ -54,7 +54,7 @@ export default function AuthModal({ onLoginSuccess, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div className="w-full flex items-center justify-center">
       <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
