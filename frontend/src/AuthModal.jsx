@@ -42,7 +42,10 @@ export default function AuthModal({ onLoginSuccess, onClose }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.detail || "Authentication failed.");
+        const errMsg = Array.isArray(data.detail)
+          ? data.detail.map((e) => e.msg).join(", ")
+          : data.detail || "Authentication failed.";
+        setError(errMsg);
       } else {
         onLoginSuccess(data);
       }
